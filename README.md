@@ -25,28 +25,33 @@ Kaggle Raw CSVs ─► Google Drive ─► Google Colab (Python ETL) ─► BigQ
   * **Top Volume Driver:** `bed_bath_table` moves the highest item volume (**10,953 items** across 9,272 orders) generating **$1,023,434.76**, with a moderate **16.47%** shipping cost ratio.
   * **High-Volume Shipping Margin Traps:** Among high-volume categories (`2,000+` items), `electronics` (**22.76%** shipping ratio on 2,729 items) and `furniture_decor` (**19.13%** shipping ratio on 8,160 items) lose nearly 1 in every 5 customer dollars to freight costs.
 * **Actionable Recommendations:**
-  * Introduce **cart-minimum bundle incentives** in low-unit-price categories like `electronics` (~$56.81 avg item price) to increase average order value and dilute flat shipping fees.
-  * Establish **regional fulfillment hubs** for bulky `furniture_decor` merchants to reduce cross-state freight costs.
+  * **1. Introduce cart-minimum bundle incentives** in low-unit-price categories like `electronics` (~$56.81 avg item price) to increase average order value and dilute flat shipping fees.
+  * **2. Establish **regional fulfillment hubs** for bulky `furniture_decor` merchants to reduce cross-state freight costs.
 
 ---
 
-### 2. Delivery Delays & Customer Satisfaction Impact *(In Progress)*
+### 2. Delivery Delays & Customer Satisfaction Impact 
 * **Question:** How severely do late deliveries (`delivered_date > estimated_date`) damage 1–5 star customer reviews, what is the delay tipping point, and which states are hit hardest?
 * **Key Findings:**
   * **On-Time vs. Late Rating Drop:**  Among 95,831 reviewed delivered orders, 92.0% (88,170) arrived on time (mean: 4.29, median: 5.0), while 8.0% (7,661) arrived late (mean: 2.57, median: 2.0)—representing a 40% drop in mean satisfaction and a 60% drop in median score.
   * **Delay Tipping Point:**  Customer ratings drop below a 3.0 mean and median starting at 3 days past the estimated delivery date (`delay_days` >= 3), remaining suppressed up to 54 days (beyond which sample sizes drop below 5 orders per day and become statistically noisy). Notably, 65.5% of all late orders exceed this 2-day threshold.
   * **Volume-Weighted Regional Performance:**  Across all 27 states, late-delivery rates range from 2.88% to 23.93%. Remote states such as `Alagoas` (23.93% late), `Roraima`, and `Maranhão` record the lowest mean ratings (3.61–3.76), but together represent only 1.2% of total order volume. Meanwhile, `São Paulo (SP)` generates 42.2% of all orders with a 5.89% late rate (mean: 4.17, median: 5.0).
 * **Actionable Recommendations:** Because overall satisfaction is high and late deliveries affect only 8% of orders, Olist should avoid heavy infrastructure investments and execute two low-cost operational fixes over a 1–2 year evaluation window:
-  * **Trigger a "Day 2 Early-Warning" Intervention:** Flag orders that are 1–2 days past their estimated delivery date—right before the Day 3 rating cliff—and automatically send a proactive WhatsApp/email delay update paired with a 5%–10% next-order discount voucher. Even if 6% of total orders trigger this voucher over the next two years, maximum gross discount exposure is only 0.30%–0.60% of revenue while protecting review scores and encouraging repeat purchases.
-  * **Recalibrate Checkout Delivery Estimates (+2–3 Buffer Days)**: Add 2–3 buffer days to the estimated delivery calculation for remote states with >13% late-delivery rates (AL, MA, RR). Adjusting customer expectations upfront absorbs carrier transit variability without capital expenditure.
+  * **1. Trigger a "Day 2 Early-Warning" Intervention:** Flag orders that are 1–2 days past their estimated delivery date—right before the Day 3 rating cliff—and automatically send a proactive WhatsApp/email delay update paired with a 5%–10% next-order discount voucher. Even if 6% of total orders trigger this voucher over the next two years, maximum gross discount exposure is only 0.30%–0.60% of revenue while protecting review scores and encouraging repeat purchases.
+  * **2. Recalibrate Checkout Delivery Estimates (+2–3 Buffer Days)**: Add 2–3 buffer days to the estimated delivery calculation for remote states with >13% late-delivery rates (AL, MA, RR). Adjusting customer expectations upfront absorbs carrier transit variability without capital expenditure.
 ---
 
-### 3. Seller Performance & Customer RFM Retention *(Upcoming)*
-* **Question:** Which sellers underperform on cancellations and late deliveries, and how are buyers segmented by Recency, Frequency, and Monetary value (RFM)?
+### 3. Seller Performance & Operational Risk
+* **Question:** Which sellers are underperform based on review score, late handover, late delivery or high cancelation rate? What our sellers revenue concentration look like and who the top seller and their performance ?
 * **Key Findings:**
-  * `[TBD — Repeat purchase rate % & RFM segment breakdown]`
+  * **High GMV Concentration:** Segmenting sellers into **R1 (Top 1%: 25.92% GMV)**, **R2 (Top 1–5%: 27.75% GMV)**, **R3 (Top 5–10%: 14.19% GMV)**, and **B (Bottom 90%: 32.09% GMV)** reveals that the **Top 10% of sellers generate ~67.9% of total GMV**. While carrier-influenced late delivery stays similar across tiers (`7.18%–8.46%`), top sellers excel in seller-controlled metrics—leading on **late handover (`7.13%` vs. `9.69%–9.81%`)** and **cancellation rate (`0.23%` vs. `0.75%`)**.
+  * **Long-Tail Onboarding Friction (`O1` vs. `O3`):** Grouping sellers by order volume shows **61.2% (`O1`, `<= 10` orders)** generate only **9.57% of GMV** and **6.79% of orders**, yet suffer an **8x higher cancellation rate (`2.16%` vs. `0.26%` in `O3`)** and slower handovers (`10.43%` vs. `8.55%` in `O3`). Meanwhile, **9.9% of sellers (`O3`, `> 70` orders)** drive **59.75% of GMV**.
+  * **Surgical Outlier Detection (Tukey's Fences):** Among meaningful sellers (`> 10` orders, covering **~90% of GMV** and **~93% of orders**), Tukey's IQR outlier bounds flag sellers with **review score `< 3.25`**, **late handover `> 33.3%`**, or **cancellation rate `> 8.7%`**. Only **107 meaningful sellers** breach these bounds, representing **4.06% of total GMV** and **4.26% of order volume**.
+
 * **Actionable Recommendations:**
-  * `[TBD — Retention campaign for At-Risk VIPs & seller SLA enforcement]`
+   * **1. Launch Quality-Gated Growth Milestones (`10 → 100 → 1,000 → 10,000` Orders):** Reward sellers who hit order milestones with temporary commission discounts and search-ranking boosts—**gated by minimum operational SLAs** (`rating >= 4.0`, `late handover < 10%`, `cancellation < 2%`). Pair this with automated stock-level reminders for `O1` sellers (`<= 10` orders) to curb stock-out cancellations (`2.16%`).
+   * **2. Proactive Handover Alerts & "Fast Dispatch" Badging:** Trigger automated seller notifications **24–48 hours before `shipping_limit_date`**, add a structured delay-reason log to diagnose bottlenecks, and award a customer-facing **"Fast Dispatch" badge** (plus minor search boost) to sellers maintaining **late handover `< 5%`**.
+   * **3. 60-Day Probation & Red-Zone Controls for the 107 Risk Sellers:** Place the **107 flagged sellers (`4.06%` GMV)** on a 60-day monitoring watchlist. Sellers whose metrics continue deteriorating enter a **"Red Zone"** with progressive safeguards—search visibility throttling and daily order caps—before permanent suspension, protecting marketplace trust without sacrificing healthy GMV.
 
 ---
 
