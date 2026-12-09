@@ -53,6 +53,38 @@ Kaggle Raw CSVs ─► Google Drive ─► Google Colab (Python ETL) ─► BigQ
    * **2. Proactive Handover Alerts & "Fast Dispatch" Badging:** Trigger automated seller notifications **24–48 hours before `shipping_limit_date`**, add a structured delay-reason log to diagnose bottlenecks, and award a customer-facing **"Fast Dispatch" badge** (plus minor search boost) to sellers maintaining **late handover `< 5%`**.
    * **3. 60-Day Probation & Red-Zone Controls for the 107 Risk Sellers:** Place the **107 flagged sellers (`4.06%` GMV)** on a 60-day monitoring watchlist. Sellers whose metrics continue deteriorating enter a **"Red Zone"** with progressive safeguards—search visibility throttling and daily order caps—before permanent suspension, protecting marketplace trust without sacrificing healthy GMV.
 
+
+### 4. Customer Retention & RFM Segmentation (`vw_customer_rfm`)
+**Business Question:** What percentage of Olist buyers make repeat purchases, and how do active customers segment across Recency, Frequency, and Monetary (RFM) value and GMV contribution?
+
+#### Key Findings
+* **Fulfilled Customer Base:** Out of **96,096** unique buyers (`customer_unique_id`), **93,358 (97.15%)** completed at least one delivered order, while the remaining **2.85%** had only canceled, unavailable, or pending orders.
+* **Severe One-Time Buyer Skew:** Only **2,801 (3.00%)** of delivered buyers made repeat purchases (`2+` orders), leaving **97.00%** as single-order customers. Of those 2,801 repeaters, **2,303** remain active within the 365-day window while **498** have lapsed past 365 days.
+* **Hybrid RFM Segmentation & GMV Concentration:** Because `97%` single-order frequency breaks standard quintile ranking (`NTILE`), Recency and Monetary were scored via quintiles (`1–5`) among active buyers (`recency <= 365`), while Frequency used domain-calibrated tiers (`F=1 → 1`, `F=2 → 3`, `F=3 → 4`, `F>=4 → 5`). Notably, **Big-Ticket One-Timers (`17.63%` of buyers)** generate **33.36% of total GMV**, making second-purchase conversion Olist's largest revenue lever.
+
+| Priority | Segment Name | Score Rules | Customers (%) | GMV Share | Behavior Profile |
+| :---: | :--- | :--- | :---: | :---: | :--- |
+| **0** | **Churned / Dormant** | `Recency > 365` | 20,808 (22.29%) | 22.01% | Last delivered order over 1 year ago (excluded from 1–5 scoring) |
+| **1** | **Champions** | `R >= 4, F >= 3, M >= 4` | 742 (0.79%) | 1.86% | Recent repeat buyers ranking in the top 40% of total spend |
+| **2** | **Loyal Repeaters** | `R >= 3, F >= 3` | 701 (0.75%) | 1.04% | Active repeat buyers (`2+` orders) across all spend tiers |
+| **3** | **At-Risk Repeaters** | `R <= 2, F >= 3` | 860 (0.92%) | 1.69% | Valuable repeat buyers who have not returned in ~7–12 months |
+| **4** | **Big-Ticket One-Timers** | `R >= 3, F = 1, M >= 4` | 16,463 (17.63%) | 33.36% | Recent single-order buyers in the top 40% of spend (e.g., electronics/furniture) |
+| **5** | **Promising New** | `R >= 4, F = 1, M <= 3` | 17,244 (18.47%) | 7.39% | Recent first-time buyers (~1–4 months ago) with small-to-medium baskets |
+| **6** | **Needs Attention** | `R = 3, F = 1, M <= 3` | 8,572 (9.18%) | 3.59% | Single-order buyers from ~4–7 months ago starting to drift |
+| **7** | **Hibernating / Fading** | `R <= 2, F = 1` | 27,968 (29.96%) | 29.07% | Single-order buyers from ~7–12 months ago nearing the 365-day churn cutoff |
+
+#### Actionable Recommendations
+
+| Priority | Target Segment | Recommended Retention / Growth Action |
+| :---: | :--- | :--- |
+| **0** | **Churned / Dormant** | Exclude from margin-diluting promos; run low-cost annual reactivation tests only |
+| **1** | **Champions** | Retain with VIP perks, early access to new sellers, and review/referral incentives |
+| **2** | **Loyal Repeaters** | Cross-sell complementary categories and enroll in tiered loyalty rewards |
+| **3** | **At-Risk Repeaters** | Trigger high-priority automated win-back campaigns with personalized vouchers |
+| **4** | **Big-Ticket One-Timers** | Push second-order cross-sells (accessories, replacement parts, warranties) to monetize the `33.36%` GMV pool |
+| **5** | **Promising New** | Launch an automated post-delivery onboarding flow + time-limited 2nd-order coupon |
+| **6** | **Needs Attention** | Re-engage with personalized category recommendations ahead of major Brazilian retail events (Black Friday / Semana do Consumidor) |
+| **7** | **Hibernating / Fading** | Send an automated "last-chance" win-back offer before customers cross the 365-day churn line |
 ---
 
 ## 🧹 Data Cleaning & Relational Schema Highlights
@@ -67,3 +99,5 @@ Kaggle Raw CSVs ─► Google Drive ─► Google Colab (Python ETL) ─► BigQ
 * `sql/01_analytical_views.sql` — Production BigQuery Views (`vw_sales_logistics_master`, `vw_seller_scorecard`, `vw_customer_rfm`)
 * `sql/02_category_revenue_freight.sql` — Analytical SQL queries answering Business Questions 1
 * `sql/03_delivery_delay_impact.sql` — Analytical SQL queries answering Business Questions 2
+* `sql/04_seller_scorecard_analysis.sql` — Analytical SQL queries answering Business Questions 3
+* `sql/05_customer_rfm_analysis.sql` — Analytical SQL queries answering Business Questions 4
