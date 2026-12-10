@@ -85,6 +85,22 @@ Kaggle Raw CSVs ─► Google Drive ─► Google Colab (Python ETL) ─► BigQ
 | **5** | **Promising New** | Launch an automated post-delivery onboarding flow + time-limited 2nd-order coupon |
 | **6** | **Needs Attention** | Re-engage with personalized category recommendations ahead of major Brazilian retail events (Black Friday / Semana do Consumidor) |
 | **7** | **Hibernating / Fading** | Send an automated "last-chance" win-back offer before customers cross the 365-day churn line |
+
+## Interactive Executive Dashboard (Looker Studio)
+
+**[Explore the Live Interactive Dashboard in Looker Studio](https://datastudio.google.com/reporting/91ad9234-f7ff-4c75-8a6e-579e485cc7f3)**
+
+### Page 1: Category Revenue & Shipping Burden
+![Category Revenue & Shipping Burden](images/dashboard_page1_revenue.png)
+
+### Page 2: Delivery Logistics & Satisfaction Cliff
+![Delivery Logistics & Satisfaction Cliff](images/dashboard_page2_delivery.png)
+
+### Page 3: Seller Scorecard
+![Seller Scorecard](images/dashboard_page3_seller.png)
+
+### Page 4: Customer RFM
+![Customer RFM](images/dashboard_page4_customer_rfm.png)
 ---
 
 ## 🧹 Data Cleaning & Relational Schema Highlights
